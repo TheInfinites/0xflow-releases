@@ -1,0 +1,69 @@
+0*flow — End User Licence Agreement
+
+Copyright (c) 2026 TheInfinites. All rights reserved.
+
+This software and its source code are proprietary and confidential. They are
+licensed, not sold.
+
+1. GRANT OF LICENCE
+
+   Subject to the terms below, you are granted a personal, non-exclusive,
+   non-transferable, revocable licence to install and run the compiled
+   0*flow application on devices you own or control.
+
+2. RESTRICTIONS
+
+   You may not:
+
+   (a) copy, redistribute, sublicense, sell, rent, lease, or otherwise make the
+       software available to any third party;
+   (b) reverse engineer, decompile, disassemble, or otherwise attempt to derive
+       the source code of the software, except to the extent this restriction
+       is prohibited by applicable law;
+   (c) modify, adapt, translate, or create derivative works based on the
+       software;
+   (d) remove, obscure, or alter any copyright, trademark, or other proprietary
+       notice contained in the software.
+
+3. OWNERSHIP
+
+   All title, ownership rights, and intellectual property rights in and to the
+   software remain with TheInfinites. No rights are granted other than those
+   expressly set out in this agreement.
+
+4. THIRD-PARTY COMPONENTS
+
+   The software incorporates third-party open source components, which remain
+   subject to their own licence terms. Those terms are reproduced in the
+   accompanying THIRD-PARTY-NOTICES.txt file and, where they conflict with this
+   agreement, govern the components to which they apply.
+
+5. YOUR DATA
+
+   The software stores your documents, media, and settings locally on your own
+   device. You retain all rights to the content you create with it.
+
+6. NO WARRANTY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+7. LIMITATION OF LIABILITY
+
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR
+   OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE
+   USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+8. TERMINATION
+
+   This licence terminates automatically if you breach any of its terms. On
+   termination you must cease all use of the software and remove it from your
+   devices.
+
+---
+
+Note on prior versions: releases up to and including v0.31.0 were published
+under the MIT Licence. That grant remains in effect for those versions. This
+agreement governs v0.32.0 and later.
