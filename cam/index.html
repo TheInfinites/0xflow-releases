@@ -387,21 +387,40 @@
       anyHello();
     }, 12000);
   }
+  // each stage of the link goes to 0xflow's log (through the link server while the direct link isn't up)
+  const candTypes = (c) => (/ typ (\w+)/.exec(c?.candidate || '') || [])[1] || '?';
+  function diag(what, extra = {}) {
+    const pc = any.pc;
+    note({ k: 'diag', what, ice: pc?.iceConnectionState, conn: pc?.connectionState, gather: pc?.iceGatheringState, ...extra });
+  }
   async function anyAnswer(x) {
     anyClose();
     status('Linking…');
     const pc = any.pc = new RTCPeerConnection({ iceServers: Array.isArray(x.ice) ? x.ice : [] });
+    const mine = [];
+    pc.onicegatheringstatechange = () => { if (any.pc === pc && pc.iceGatheringState === 'complete') diag('gathered', { mine: mine.join(',') }); };
+    pc.oniceconnectionstatechange = () => {
+      if (any.pc !== pc) return;
+      diag('ice');
+      if (pc.iceConnectionState === 'checking') status('Linking… (finding a way through)');
+      if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') status('Linked · waiting for the picture…');
+      if (pc.iceConnectionState === 'failed') status('Can\'t get through between these two networks · trying again…');
+    };
     pc.ondatachannel = (e) => {
       const ch = e.channel;
       if (ch.label === 'pose') { any.pose = ch; return; }
       if (ch.label !== 'ctl') return;
       any.ctl = ch;
-      ch.onopen = () => { linked = true; everLinked = true; clearTimeout(any.timer); setDot('wait'); send({ t: 'hello' }); sendLive(); };
+      ch.onopen = () => { linked = true; everLinked = true; clearTimeout(any.timer); setDot('wait'); if (!vidPlaying) status('Linked · waiting for the picture…'); diag('channel open'); send({ t: 'hello' }); sendLive(); };
       ch.onmessage = (ev) => { if (typeof ev.data === 'string') onMessage(ev.data); };
       ch.onclose = () => { if (any.ctl === ch) anyLost(); };
     };
-    pc.ontrack = (e) => { const v = $('vid'); v.srcObject = e.streams[0] || new MediaStream([e.track]); v.play().catch(() => {}); };
-    pc.onicecandidate = (e) => { if (e.candidate && any.pc === pc) note({ k: 'cand', cand: e.candidate.toJSON() }); };
+    pc.ontrack = (e) => {
+      const v = $('vid'); v.srcObject = e.streams[0] || new MediaStream([e.track]); v.play().catch(() => {});
+      // the picture is put in after the link opens: play again when frames start (iPhone can stall on a silent start)
+      e.track.onunmute = () => { diag('video frames'); v.play().catch((err) => diag('play refused', { err: String(err) })); };
+    };
+    pc.onicecandidate = (e) => { if (e.candidate && any.pc === pc) { mine.push(candTypes(e.candidate)); note({ k: 'cand', cand: e.candidate.toJSON() }); } };
     pc.onconnectionstatechange = () => {
       if (any.pc !== pc) return;
       if (pc.connectionState === 'failed') anyLost();
@@ -532,7 +551,10 @@
     const v = $('vid');
     const tick = () => { vidFrames++; if (!vidPlaying) { vidPlaying = true; v.hidden = false; $('pic').hidden = true; $('noPic').hidden = true; } v.requestVideoFrameCallback(tick); };
     if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick);
-    else v.addEventListener('playing', () => { vidPlaying = true; v.hidden = false; $('pic').hidden = true; $('noPic').hidden = true; });
+    // some phones don't call back for a hidden video: data in it is enough to show it
+    const shown = () => { if (v.srcObject && v.readyState >= 2 && !vidPlaying) { vidPlaying = true; v.hidden = false; $('pic').hidden = true; $('noPic').hidden = true; if (ANY) diag('video showing', { w: v.videoWidth, h: v.videoHeight }); } };
+    v.addEventListener('loadeddata', shown); v.addEventListener('resize', shown); v.addEventListener('playing', shown);
+    setInterval(shown, 500);
     v.addEventListener('emptied', () => { if (!v.srcObject) vidPlaying = false; });
   })();
   function setLive(v) {
