@@ -383,7 +383,14 @@
     clearTimeout(any.timer);
     any.timer = setTimeout(() => {
       if (linked) return;
-      status(any.pc ? 'Can\'t get through between these two networks: trying again… (same wifi always works)' : 'Waiting for 0xflow: is the phone code still showing?');
+      // a link being tried is left to finish (it gives up by itself, then anyLost starts over):
+      // asking again here tore it down every 12 s, so a slow route never had time
+      if (any.pc && !['failed', 'closed'].includes(any.pc.connectionState)) {
+        status('Still trying to get through between these two networks…');
+        any.timer = setTimeout(() => { if (!linked && any.pc) anyLost(); }, 18000);
+        return;
+      }
+      status('Waiting for 0xflow: is the phone code still showing?');
       anyHello();
     }, 12000);
   }
